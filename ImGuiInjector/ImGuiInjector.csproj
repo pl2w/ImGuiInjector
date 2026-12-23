@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>ImGuiInjector</RootNamespace>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2" PrivateAssets="all"/>
+        <PackageReference Include="ImGui.NET" Version="1.91.6.1" GeneratePathProperty="true" />
+        <PackageReference Include="System.Numerics.Vectors" Version="4.5.0" GeneratePathProperty="true" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(CI)'=='TRUE'">
+        <PackageReference Publicize="true" Include="gorillatag" Version="1.0.*"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(CI)'!='TRUE'">
+        <Reference Include="BepInEx">
+            <HintPath>$(GorillaTagDir)/BepInEx/core/BepInEx.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Assembly-CSharp" Publicize="True">
+            <HintPath>$(GorillaTagDir)/Gorilla Tag_Data/Managed/Assembly-CSharp.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.InputSystem">
+            <HintPath>$(GorillaTagDir)/Gorilla Tag_Data/Managed/Unity.InputSystem.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(GorillaTagDir)/Gorilla Tag_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine">
+            <HintPath>$(GorillaTagDir)/Gorilla Tag_Data/Managed/UnityEngine.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <Import Project="Directory.Build.local.props" Condition="Exists('Directory.Build.local.props')"/>
+
+    <Target Name="AliasNumericsVectors" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <ReferencePathWithRefAssemblies Include="$(PkgSystem_Numerics_Vectors)/lib/netstandard2.0/System.Numerics.Vectors.dll">
+                <Aliases>nv</Aliases>
+            </ReferencePathWithRefAssemblies>
+        </ItemGroup>
+    </Target>
+    
+    <Target Name="PostBuild_CopyToBepInEx" AfterTargets="Build" Condition="Exists('$(GorillaTagDir)')">
+        <PropertyGroup>
+            <PluginDir>$(GorillaTagDir)/BepInEx/plugins/$(MSBuildProjectName)</PluginDir>
+            <NativeDir>$(GorillaTagDir)/Gorilla Tag_Data/Plugins/x86_64</NativeDir>
+        </PropertyGroup>
+
+        <ItemGroup>
+            <PluginFiles Include="$(TargetPath)" />
+            <PluginFiles Include="$(OutDir)ImGui.NET.dll" />
+            <PluginFiles Include="$(OutDir)System.Numerics.Vectors.dll" />
+            <PluginFiles Include="$(OutDir)System.Runtime.CompilerServices.Unsafe.dll" Condition="Exists('$(OutDir)System.Runtime.CompilerServices.Unsafe.dll')" />
+            <NativeFiles Include="$(PkgImGui_NET)/runtimes/win-x64/native/cimgui.dll" />
+        </ItemGroup>
+
+        <MakeDir Directories="$(PluginDir);$(NativeDir)" />
+        <Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(PluginDir)" SkipUnchangedFiles="true" />
+        <Copy SourceFiles="@(NativeFiles)" DestinationFolder="$(NativeDir)" SkipUnchangedFiles="true" />
+    </Target>
+</Project>

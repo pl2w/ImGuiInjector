@@ -1,0 +1,45 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+*.pdb
+*.binlog
+*.log
+
+# NuGet
+/packages/
+*.nupkg
+*.snupkg
+project.lock.json
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+coverage*.xml
+*.coverage
+
+# Rider / ReSharper
+.idea/
+*.sln.iml
+riderModule.iml
+/_ReSharper.Caches/
+_ReSharper*/
+*.DotSettings.user
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.rsuser
+
+# OS
+.DS_Store
+Thumbs.db
+.Trash-*/
+
+# Recordings
+*.mrp
